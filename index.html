@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>한문 성어 퀴즈 — 대단원 3</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@400;600;700&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink:#1a1410;--ink-soft:#3d3530;--ink-muted:#7a6e66;
+    --paper:#f0f4f0;--paper-warm:#e2ead e;--paper-card:#f7faf7;
+    --accent:#1e6b3a;--accent-bg:#e8f5ed;
+    --gold:#b8860b;--gold-light:#e8d48a;
+    --border:#c3d4c8;--border-dark:#90aa98;
+    --correct:#2d6a4f;--correct-bg:#d8f3dc;
+    --wrong:#7b2d2d;--wrong-bg:#f8d7da;
+    --reveal-bg:#dde9f5;--reveal:#1a4f7a;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'Noto Sans KR',sans-serif;background:var(--paper);color:var(--ink);min-height:100vh;
+    background-image:radial-gradient(ellipse at 20% 10%,rgba(30,107,58,.07) 0%,transparent 50%),
+    radial-gradient(ellipse at 80% 90%,rgba(184,134,11,.05) 0%,transparent 50%)}
+
+  header{background:var(--ink);color:var(--paper);padding:1rem 2rem;display:flex;align-items:center;
+    justify-content:space-between;gap:1rem;position:sticky;top:0;z-index:100;box-shadow:0 2px 12px rgba(0,0,0,.25)}
+  .logo{font-family:'Noto Serif KR',serif;font-size:1.15rem;font-weight:700;letter-spacing:.08em;
+    display:flex;align-items:center;gap:.5rem}
+  .logo .han{font-size:1.5rem;color:var(--gold-light);line-height:1}
+  .logo .unit{font-size:.75rem;color:rgba(255,255,255,.5);margin-left:.25rem;font-weight:400}
+  .header-info{display:flex;gap:.6rem;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+  .score-chip{font-size:.78rem;padding:.28rem .7rem;border-radius:999px;border:1px solid rgba(255,255,255,.22);
+    color:var(--paper);background:rgba(255,255,255,.08);white-space:nowrap}
+  .score-chip strong{color:var(--gold-light)}
+  .name-chip{font-size:.78rem;padding:.28rem .7rem;border-radius:999px;
+    background:rgba(30,107,58,.35);border:1px solid rgba(30,107,58,.5);color:#a8e6bc;font-weight:500}
+
+  main{max-width:740px;margin:0 auto;padding:2rem 1.25rem 4rem}
+
+  /* 로그인 */
+  .login-screen{display:flex;flex-direction:column;align-items:center;padding:3rem 1rem 2rem;text-align:center}
+  .login-han{font-family:'Noto Serif KR',serif;font-size:3.5rem;font-weight:700;color:var(--ink);
+    letter-spacing:.12em;margin-bottom:.4rem;line-height:1.2}
+  .login-unit{display:inline-block;font-size:.85rem;font-weight:500;color:#fff;background:var(--accent);
+    border-radius:999px;padding:.3rem 1rem;margin-bottom:1rem;letter-spacing:.05em}
+  .login-sub{font-size:.92rem;color:var(--ink-muted);margin-bottom:2.5rem;line-height:1.8}
+  .login-card{background:var(--paper-card);border:1px solid var(--border);border-radius:16px;padding:2rem;
+    width:100%;max-width:400px;box-shadow:0 4px 20px rgba(0,0,0,.06)}
+  .login-card label{display:block;font-size:.85rem;font-weight:500;color:var(--ink-soft);margin-bottom:.5rem;text-align:left}
+  .login-card input[type=text]{width:100%;padding:.75rem 1rem;border:1.5px solid var(--border-dark);border-radius:10px;
+    font-family:'Noto Sans KR',sans-serif;font-size:1rem;color:var(--ink);background:var(--paper);
+    outline:none;margin-bottom:1.25rem;transition:border-color .15s}
+  .login-card input[type=text]:focus{border-color:var(--accent)}
+  .login-card input[type=text]::placeholder{color:var(--border-dark)}
+  .btn-start{width:100%;padding:.85rem;background:var(--accent);color:#fff;border:none;border-radius:10px;
+    font-family:'Noto Sans KR',sans-serif;font-size:1rem;font-weight:500;cursor:pointer;transition:background .15s}
+  .btn-start:hover{background:#155228}
+  .login-rule{margin-top:1.5rem;font-size:.8rem;color:var(--ink-muted);line-height:1.9;text-align:left;
+    background:#edf4ef;border-radius:8px;padding:.85rem 1rem}
+  .login-rule b{color:var(--accent)}
+
+  /* 진행 바 */
+  .progress-wrap{margin-bottom:1.25rem}
+  .progress-meta{display:flex;justify-content:space-between;font-size:.78rem;color:var(--ink-muted);margin-bottom:.4rem;align-items:center}
+  .attempt-badge{font-size:.74rem;padding:.18rem .65rem;border-radius:999px;background:var(--accent-bg);
+    color:var(--accent);border:1px solid rgba(30,107,58,.25);font-weight:500}
+  .progress-bar{height:6px;background:var(--border);border-radius:999px;overflow:hidden}
+  .progress-fill{height:100%;background:linear-gradient(90deg,var(--accent) 0%,var(--gold) 100%);
+    border-radius:999px;transition:width .4s cubic-bezier(.4,0,.2,1)}
+
+  /* 연속 정답 도트 */
+  .streak-bar{display:flex;gap:5px;margin-bottom:1.25rem;flex-wrap:wrap}
+  .sdot{width:22px;height:22px;border-radius:50%;background:var(--border);border:1.5px solid var(--border-dark);transition:all .25s;flex-shrink:0}
+  .sdot.ok{background:var(--correct);border-color:var(--correct)}
+  .sdot.ng{background:var(--wrong);border-color:var(--wrong)}
+  .sdot.cur{border-color:var(--gold);box-shadow:0 0 0 3px rgba(184,134,11,.25)}
+
+  /* 퀴즈 카드 */
+  .quiz-card{background:var(--paper-card);border:1px solid var(--border);border-radius:16px;
+    padding:2rem 2rem 1.5rem;box-shadow:0 4px 24px rgba(0,0,0,.06);position:relative;overflow:hidden}
+  .quiz-card::before{content:'';position:absolute;top:0;left:0;right:0;height:4px;
+    background:linear-gradient(90deg,var(--accent),var(--gold))}
+  .q-badge{display:inline-flex;align-items:center;font-size:.75rem;color:var(--accent);background:var(--accent-bg);
+    border:1px solid rgba(30,107,58,.25);border-radius:999px;padding:.25rem .75rem;margin-bottom:1.25rem;font-weight:500}
+  .q-question{font-family:'Noto Serif KR',serif;font-size:.92rem;color:var(--ink-muted);margin-bottom:1.25rem;line-height:1.7}
+
+  /* 한자/의미 표시 */
+  .hanja-display{text-align:center;margin:.5rem 0 1.5rem;padding:1.25rem 1rem;background:#edf4ef;
+    border-radius:12px;border:1px solid var(--border)}
+  .hanja-chars{font-family:'Noto Serif KR',serif;font-size:2.6rem;font-weight:600;letter-spacing:.1em;color:var(--ink);line-height:1.3}
+  .hanja-chars.sentence{font-size:1.6rem;letter-spacing:.06em;line-height:1.6}
+  .hanja-reading{font-size:.88rem;color:var(--ink-muted);margin-top:.5rem;letter-spacing:.04em;line-height:1.6}
+  .meaning-display{font-family:'Noto Serif KR',serif;font-size:1.15rem;font-weight:600;color:var(--ink);
+    text-align:center;padding:1.4rem 1rem;background:#edf4ef;border-radius:12px;
+    border:1px solid var(--border);margin-bottom:1.5rem;line-height:1.7}
+
+  /* 빈칸 */
+  .blank-char{display:inline-block;min-width:.9em;border-bottom:3px solid var(--accent);color:transparent;
+    position:relative;vertical-align:bottom}
+  .blank-char::after{content:'?';position:absolute;left:50%;top:50%;transform:translate(-50%,-55%);
+    color:var(--accent);font-size:.55em}
+
+  /* 보기 */
+  .opts-grid{display:grid;grid-template-columns:1fr 1fr;gap:.65rem;margin-bottom:1.25rem}
+  .opt-btn{padding:.8rem 1rem;border:1.5px solid var(--border-dark);border-radius:10px;background:var(--paper-card);
+    font-family:'Noto Sans KR',sans-serif;font-size:.86rem;color:var(--ink);cursor:pointer;text-align:left;
+    line-height:1.55;transition:all .15s;overflow:hidden}
+  .opt-btn:hover:not(:disabled){border-color:var(--accent);background:var(--accent-bg);
+    transform:translateY(-1px);box-shadow:0 3px 10px rgba(30,107,58,.12)}
+  .opt-btn.correct{background:var(--correct-bg);border-color:var(--correct);color:var(--correct);font-weight:500}
+  .opt-btn.correct::before{content:'✓ ';font-weight:700}
+  .opt-btn.wrong{background:var(--wrong-bg);border-color:var(--wrong);color:var(--wrong)}
+  .opt-btn.wrong::before{content:'✗ ';font-weight:700}
+  .opt-btn.reveal{background:var(--reveal-bg);border-color:var(--reveal);color:var(--reveal);font-weight:500}
+  .opt-btn.reveal::before{content:'▶ '}
+  .opt-btn:disabled{cursor:default;transform:none !important}
+  .opt-btn.opt-hanja{font-family:'Noto Serif KR',serif;font-size:1.1rem;font-weight:600;
+    text-align:center;letter-spacing:.08em;padding:.9rem .75rem;line-height:1.5}
+
+  .feedback-box{border-radius:10px;padding:.85rem 1.1rem;font-size:.88rem;line-height:1.6;margin-bottom:1rem;display:none}
+  .feedback-box.ok{background:var(--correct-bg);color:var(--correct);border:1px solid rgba(45,106,79,.3);display:block}
+  .feedback-box.ng{background:var(--wrong-bg);color:var(--wrong);border:1px solid rgba(123,45,45,.3);display:block}
+  .feedback-extra{margin-top:.4rem;font-size:.82rem;opacity:.85}
+
+  .card-footer{display:flex;justify-content:flex-end;gap:.65rem;margin-top:.5rem}
+  .btn{padding:.6rem 1.4rem;border-radius:8px;font-family:'Noto Sans KR',sans-serif;font-size:.88rem;font-weight:500;
+    cursor:pointer;transition:all .15s;border:1.5px solid var(--border-dark);background:transparent;color:var(--ink-soft)}
+  .btn:hover{background:#edf4ef}
+  .btn.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
+  .btn.primary:hover{background:#155228}
+
+  /* 결과 */
+  .result-screen{display:none;text-align:center;padding:2.5rem 1rem}
+  .result-screen.show{display:block}
+  .result-emoji{font-size:3.5rem;margin-bottom:.75rem}
+  .result-title{font-family:'Noto Serif KR',serif;font-size:1.5rem;font-weight:700;color:var(--ink);margin-bottom:.5rem}
+  .result-name{font-family:'Noto Serif KR',serif;font-size:2rem;font-weight:700;color:var(--accent);margin-bottom:.5rem}
+  .result-label{font-size:.9rem;color:var(--ink-muted);margin:.5rem 0 1.75rem;line-height:1.8}
+  .result-stats{display:flex;gap:.75rem;justify-content:center;margin-bottom:1.75rem;flex-wrap:wrap}
+  .stat-box{background:#edf4ef;border:1px solid var(--border);border-radius:10px;padding:.75rem 1.5rem;min-width:110px}
+  .stat-box .sv{font-size:1.75rem;font-weight:700;font-family:'Noto Serif KR',serif;color:var(--ink)}
+  .stat-box .sl{font-size:.75rem;color:var(--ink-muted);margin-top:.2rem}
+  .result-actions{display:flex;gap:.75rem;justify-content:center;flex-wrap:wrap}
+  .send-status{font-size:.82rem;margin-top:1.25rem;padding:.65rem 1rem;border-radius:8px;display:none}
+  .send-status.sending{display:block;color:var(--ink-muted);background:#edf4ef}
+  .send-status.done{display:block;color:var(--correct);background:var(--correct-bg)}
+  .send-status.fail{display:block;color:var(--wrong);background:var(--wrong-bg)}
+
+  /* 실패 모달 */
+  .fail-overlay{display:none;position:fixed;inset:0;background:rgba(26,20,16,.72);z-index:200;align-items:center;justify-content:center}
+  .fail-overlay.show{display:flex}
+  .fail-modal{background:var(--paper-card);border-radius:20px;padding:2.5rem 2rem;max-width:360px;
+    width:90%;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.3)}
+  .fail-modal .fe{font-size:3rem;margin-bottom:.75rem}
+  .fail-modal h2{font-family:'Noto Serif KR',serif;font-size:1.3rem;font-weight:700;margin-bottom:.6rem}
+  .fail-modal p{font-size:.88rem;color:var(--ink-muted);margin-bottom:1.5rem;line-height:1.7}
+  .fail-modal .btn{width:100%}
+
+  @media(max-width:520px){
+    main{padding:1.25rem .75rem 3rem}
+    .quiz-card{padding:1.5rem 1.1rem 1.25rem}
+    .hanja-chars{font-size:2rem}
+    .hanja-chars.sentence{font-size:1.25rem}
+    .opts-grid{grid-template-columns:1fr}
+    header{padding:.85rem 1rem}
+    .logo{font-size:1rem}.logo .han{font-size:1.3rem}
+    .sdot{width:17px;height:17px}
+    .login-han{font-size:2.8rem}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <span class="han">漢</span>
+    <span>성어 퀴즈<span class="unit">대단원 3</span></span>
+  </div>
+  <div class="header-info">
+    <div class="name-chip" id="hdr-name" style="display:none"></div>
+    <div class="score-chip" id="hdr-score" style="display:none">
+      정답 <strong id="hdr-correct">0</strong> / <strong id="hdr-qi">0</strong>
+    </div>
+    <div class="score-chip" id="hdr-attempt" style="display:none">
+      <strong id="hdr-try">1</strong>번째 도전
+    </div>
+  </div>
+</header>
+
+<main>
+
+  <!-- 로그인 -->
+  <div id="login-screen" class="login-screen">
+    <div class="login-han">漢文<br>成語</div>
+    <div class="login-unit">대단원 3</div>
+    <p class="login-sub">13개 성어 + 4개 문장 · 15문제 연속 도전<br>한 문제라도 틀리면 처음부터 다시!</p>
+    <div class="login-card">
+      <label for="name-input">학번을 입력하세요</label>
+      <input type="text" id="name-input" placeholder="예) 1101" maxlength="4"
+        onkeydown="if(event.key==='Enter')startQuiz()">
+      <button class="btn-start" onclick="startQuiz()">퀴즈 시작하기 →</button>
+      <div class="login-rule">
+        <b>도전 규칙</b><br>
+        · 세 가지 유형의 문제 15개를 연속으로 모두 맞혀야 합니다.<br>
+        · 하나라도 틀리면 즉시 새 문제 세트로 재도전합니다.<br>
+        · 15문제 연속 성공 시 선생님께 결과가 자동 전송됩니다.
+      </div>
+    </div>
+  </div>
+
+  <!-- 퀴즈 화면 -->
+  <div id="quiz-screen" style="display:none">
+    <div class="progress-wrap">
+      <div class="progress-meta">
+        <span id="prog-label">문제 1 / 15</span>
+        <span class="attempt-badge" id="attempt-badge">1번째 도전</span>
+        <span id="prog-pct">0%</span>
+      </div>
+      <div class="progress-bar"><div class="progress-fill" id="prog-fill" style="width:0%"></div></div>
+    </div>
+    <div class="streak-bar" id="streak-bar"></div>
+    <div class="quiz-card">
+      <div class="q-badge" id="q-badge"></div>
+      <p class="q-question" id="q-question"></p>
+      <div id="q-display"></div>
+      <div class="opts-grid" id="opts-grid"></div>
+      <div class="feedback-box" id="feedback"></div>
+      <div class="card-footer">
+        <button class="btn primary" id="next-btn" style="display:none" onclick="onNext()">다음 문제 →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 결과 -->
+  <div class="result-screen" id="result-screen">
+    <div class="result-emoji">🏆</div>
+    <div class="result-title">15문제 연속 성공!</div>
+    <div class="result-name" id="res-name"></div>
+    <div class="result-label" id="res-label"></div>
+    <div class="result-stats">
+      <div class="stat-box"><div class="sv" id="res-attempts">-</div><div class="sl">총 도전 횟수</div></div>
+      <div class="stat-box"><div class="sv" id="res-total-q">-</div><div class="sl">총 푼 문제 수</div></div>
+      <div class="stat-box"><div class="sv">15</div><div class="sl">연속 정답</div></div>
+    </div>
+    <div class="result-actions">
+      <button class="btn primary" onclick="goHome()">처음으로</button>
+    </div>
+    <div class="send-status" id="send-status"></div>
+  </div>
+
+</main>
+
+<!-- 실패 모달 -->
+<div class="fail-overlay" id="fail-overlay">
+  <div class="fail-modal">
+    <div class="fe">😓</div>
+    <h2>아쉬워요!</h2>
+    <p id="fail-msg">틀렸습니다.<br>새로운 문제 세트로 다시 도전해 봐요!</p>
+    <button class="btn primary" onclick="retryAfterFail()">다시 도전하기 →</button>
+  </div>
+</div>
+
+<script>
+// ════════════════════════════════════════════════════════
+//  ★ 여기에 Google Apps Script 배포 URL을 붙여넣으세요 ★
+const SHEET_URL = 'https://script.google.com/macros/s/AKfycbyvxnwHJDNamSYNx34fAvMrRaMJCQN_nBCA0jKAdAhlc-wci3m-7lEOjZYT-ZypS_8e/exec';
+// ════════════════════════════════════════════════════════
+
+// ── 성어 데이터 ──────────────────────────────────────────
+// isSentence: true = 문장형 성어 (보기에 한자 대신 독음 표시)
+const IDIOMS = [
+  // 단어형 성어 (13개)
+  {h:"率先垂範",r:"솔선수범",m:"앞장서서 모범을 보임",
+    chars:[{c:"率",r:"솔",m:"거느리다"},{c:"先",r:"선",m:"먼저"},{c:"垂",r:"수",m:"드리우다"},{c:"範",r:"범",m:"모범"}]},
+  {h:"先公後私",r:"선공후사",m:"공적인 일을 먼저 하고 사적인 일을 나중에 함",
+    chars:[{c:"先",r:"선",m:"먼저"},{c:"公",r:"공",m:"공적"},{c:"後",r:"후",m:"나중"},{c:"私",r:"사",m:"사사롭다"}]},
+  {h:"推己及人",r:"추기급인",m:"자기 마음을 미루어 남에게 미침",
+    chars:[{c:"推",r:"추",m:"미루다"},{c:"己",r:"기",m:"자기"},{c:"及",r:"급",m:"미치다"},{c:"人",r:"인",m:"사람"}]},
+  {h:"易地思之",r:"역지사지",m:"처지를 바꾸어 생각함",
+    chars:[{c:"易",r:"역",m:"바꾸다"},{c:"地",r:"지",m:"땅·처지"},{c:"思",r:"사",m:"생각하다"},{c:"之",r:"지",m:"그것"}]},
+  {h:"陰德陽報",r:"음덕양보",m:"남모르게 덕을 쌓으면 드러나게 보답을 받음",
+    chars:[{c:"陰",r:"음",m:"숨다"},{c:"德",r:"덕",m:"덕"},{c:"陽",r:"양",m:"드러나다"},{c:"報",r:"보",m:"보답"}]},
+  {h:"孤掌難鳴",r:"고장난명",m:"손뼉도 마주쳐야 소리가 남, 혼자서는 일을 이루기 어려움",
+    chars:[{c:"孤",r:"고",m:"외롭다"},{c:"掌",r:"장",m:"손바닥"},{c:"難",r:"난",m:"어렵다"},{c:"鳴",r:"명",m:"울다"}]},
+  {h:"十匙一飯",r:"십시일반",m:"열 술이 한 그릇 밥, 여럿이 조금씩 도우면 큰 힘이 됨",
+    chars:[{c:"十",r:"십",m:"열"},{c:"匙",r:"시",m:"숟가락"},{c:"一",r:"일",m:"하나"},{c:"飯",r:"반",m:"밥"}]},
+  {h:"同苦同樂",r:"동고동락",m:"괴로움과 즐거움을 함께함",
+    chars:[{c:"同",r:"동",m:"함께"},{c:"苦",r:"고",m:"괴롭다"},{c:"同",r:"동",m:"함께"},{c:"樂",r:"락",m:"즐겁다"}]},
+  {h:"相扶相助",r:"상부상조",m:"서로 돕고 도움",
+    chars:[{c:"相",r:"상",m:"서로"},{c:"扶",r:"부",m:"돕다"},{c:"相",r:"상",m:"서로"},{c:"助",r:"조",m:"돕다"}]},
+  {h:"有備無患",r:"유비무환",m:"준비가 있으면 근심이 없음",
+    chars:[{c:"有",r:"유",m:"있다"},{c:"備",r:"비",m:"준비하다"},{c:"無",r:"무",m:"없다"},{c:"患",r:"환",m:"근심"}]},
+  {h:"居安思危",r:"거안사위",m:"편안할 때 위태로움을 생각함",
+    chars:[{c:"居",r:"거",m:"살다"},{c:"安",r:"안",m:"편안하다"},{c:"思",r:"사",m:"생각하다"},{c:"危",r:"위",m:"위태롭다"}]},
+  {h:"晩時之歎",r:"만시지탄",m:"늦었을 때의 탄식",
+    chars:[{c:"晩",r:"만",m:"늦다"},{c:"時",r:"시",m:"때"},{c:"之",r:"지",m:"~의"},{c:"歎",r:"탄",m:"탄식하다"}]},
+  {h:"萬全之策",r:"만전지책",m:"만 가지의 완전한 계책",
+    chars:[{c:"萬",r:"만",m:"일만"},{c:"全",r:"전",m:"완전하다"},{c:"之",r:"지",m:"~의"},{c:"策",r:"책",m:"계책"}]},
+
+  // 문장형 성어 (4개) — isSentence:true
+  {h:"己所不欲 勿施於人",r:"기소불욕 물시어인",m:"자기가 하고자 하지 않는 것을 남에게 베풀지 말라",isSentence:true,
+    chars:[{c:"己",r:"기",m:"자기"},{c:"所",r:"소",m:"바"},{c:"不",r:"불",m:"아니다"},{c:"欲",r:"욕",m:"하고자 하다"},
+           {c:"勿",r:"물",m:"말라"},{c:"施",r:"시",m:"베풀다"},{c:"於",r:"어",m:"~에게"},{c:"人",r:"인",m:"사람"}]},
+  {h:"見義不爲 無勇也",r:"견의불위 무용야",m:"의를 보고도 행하지 않음은 용기가 없는 것이다",isSentence:true,
+    chars:[{c:"見",r:"견",m:"보다"},{c:"義",r:"의",m:"의"},{c:"不",r:"불",m:"아니다"},{c:"爲",r:"위",m:"하다"},
+           {c:"無",r:"무",m:"없다"},{c:"勇",r:"용",m:"용기"},{c:"也",r:"야",m:"~이다"}]},
+  {h:"施恩勿求報 與人勿追悔",r:"시은물구보 여인물추회",m:"은혜를 베풀되 보답을 구하지 말고, 남에게 주었으면 후회하지 말라",isSentence:true,
+    chars:[{c:"施",r:"시",m:"베풀다"},{c:"恩",r:"은",m:"은혜"},{c:"勿",r:"물",m:"말라"},{c:"求",r:"구",m:"구하다"},
+           {c:"報",r:"보",m:"보답"},{c:"與",r:"여",m:"주다"},{c:"人",r:"인",m:"사람"},{c:"追",r:"추",m:"쫓다"},{c:"悔",r:"회",m:"후회하다"}]},
+  {h:"人無遠慮 必有近憂",r:"인무원려 필유근우",m:"사람이 멀리 생각하는 것이 없으면 반드시 가까운 근심이 있다",isSentence:true,
+    chars:[{c:"人",r:"인",m:"사람"},{c:"無",r:"무",m:"없다"},{c:"遠",r:"원",m:"멀다"},{c:"慮",r:"려",m:"생각하다"},
+           {c:"必",r:"필",m:"반드시"},{c:"有",r:"유",m:"있다"},{c:"近",r:"근",m:"가깝다"},{c:"憂",r:"우",m:"근심"}]},
+];
+
+const TOTAL_Q = 15;
+// 유형별 출제 수: 의미→성어 5, 한자→의미 5, 빈칸 5
+const Q_PER_TYPE = 5;
+
+let studentName='', attempts=0, totalSolved=0;
+let questions=[], qi=0, answered=false, qData=null, failPending=false;
+
+function shuffle(a){return [...a].sort(()=>Math.random()-.5)}
+
+// 오답 보기 생성 (field 기준)
+function wrongOpts(correct, field, n=3){
+  return shuffle([correct,...shuffle(IDIOMS.filter(x=>x[field]!==correct).map(x=>x[field])).slice(0,n)]);
+}
+
+// ── 문제 유형 생성 ──────────────────────────────────────
+
+// ① 의미 → 성어 : 보기를 한자로 표시
+function makeM2M(item){
+  return {
+    badge:'① 의미 → 성어 고르기',
+    question:'다음 뜻풀이에 해당하는 성어를 고르세요.',
+    displayHTML:`<div class="meaning-display">${item.m}</div>`,
+    opts: wrongOpts(item.h,'h'),
+    answer: item.h,
+    isHanja: true,
+    isSentence: !!item.isSentence,
+    extraHTML:`<span style="font-family:'Noto Serif KR',serif">${item.h}</span> (${item.r}) : ${item.m}`
+  };
+}
+
+// ② 한자 → 의미
+function makeH2M(item){
+  const cls = item.isSentence ? 'hanja-chars sentence' : 'hanja-chars';
+  return {
+    badge:'② 한자 → 의미 고르기',
+    question:'다음 한자의 뜻으로 알맞은 것을 고르세요.',
+    displayHTML:`<div class="hanja-display"><div class="${cls}">${item.h}</div><div class="hanja-reading">${item.r}</div></div>`,
+    opts: wrongOpts(item.m,'m'),
+    answer: item.m,
+    isHanja: false,
+    extraHTML:`정답: <strong>${item.m}</strong>`
+  };
+}
+
+// ③ 빈칸 채우기
+function makeFill(item){
+  const bi=Math.floor(Math.random()*item.chars.length), bc=item.chars[bi];
+  // 한자 문자열에서 해당 글자를 빈칸으로 (첫 번째 등장만 교체)
+  let replaced=false;
+  const dc = item.h.split('').map(ch=>{
+    if(!replaced && ch===bc.c){replaced=true;return `<span class="blank-char">${ch}</span>`;}
+    return ch;
+  }).join('');
+  const cls = item.isSentence ? 'hanja-chars sentence' : 'hanja-chars';
+  const pool=shuffle(IDIOMS.flatMap(x=>x.chars).filter(c=>c.c!==bc.c)).slice(0,3).map(c=>`${c.c}（${c.r}：${c.m}）`);
+  const co=`${bc.c}（${bc.r}：${bc.m}）`;
+  return {
+    badge:'③ 빈칸 채우기',
+    question:'빈칸에 들어갈 알맞은 한자를 고르세요.',
+    displayHTML:`<div class="hanja-display"><div class="${cls}">${dc}</div><div class="hanja-reading">${item.m}</div></div>`,
+    opts: shuffle([co,...pool]),
+    answer: co,
+    isHanja: false,
+    extraHTML:`빈칸의 뜻: <strong>${bc.m}</strong>`
+  };
+}
+
+// 15문제 생성: 각 유형 5문제씩, 전체 섞기
+function generateQuestions(){
+  const s = shuffle(IDIOMS);
+  // 17개 중 15개를 고르되 유형별 5개씩
+  const pool = s.slice(0, 15); // 최대 15개 사용
+  return shuffle([
+    ...pool.slice(0,  Q_PER_TYPE).map(makeM2M),
+    ...pool.slice(Q_PER_TYPE, Q_PER_TYPE*2).map(makeH2M),
+    ...pool.slice(Q_PER_TYPE*2, Q_PER_TYPE*3).map(makeFill),
+  ]);
+}
+
+// ── 화면 제어 ────────────────────────────────────────────
+
+function startQuiz(){
+  const n=document.getElementById('name-input').value.trim();
+  if(!n){alert('학번을 입력해 주세요.');return;}
+  studentName=n;
+  document.getElementById('login-screen').style.display='none';
+  document.getElementById('hdr-name').textContent=n;
+  document.getElementById('hdr-name').style.display='';
+  document.getElementById('hdr-score').style.display='';
+  document.getElementById('hdr-attempt').style.display='';
+  newAttempt();
+}
+
+function newAttempt(){
+  attempts++;qi=0;answered=false;failPending=false;
+  questions=generateQuestions();
+  document.getElementById('quiz-screen').style.display='block';
+  document.getElementById('result-screen').classList.remove('show');
+  document.getElementById('hdr-try').textContent=attempts;
+  document.getElementById('attempt-badge').textContent=`${attempts}번째 도전`;
+  buildStreakBar();renderQ();
+}
+
+function buildStreakBar(){
+  document.getElementById('streak-bar').innerHTML=
+    Array.from({length:TOTAL_Q},(_,i)=>`<div class="sdot${i===0?' cur':''}" id="sd${i}"></div>`).join('');
+}
+function markDot(i,ok){
+  const d=document.getElementById('sd'+i);
+  if(d){d.classList.remove('cur');d.classList.add(ok?'ok':'ng');}
+  const n=document.getElementById('sd'+(i+1));if(n)n.classList.add('cur');
+}
+
+function renderQ(){
+  qData=questions[qi];answered=false;failPending=false;
+  const pct=Math.round(qi/TOTAL_Q*100);
+  document.getElementById('prog-label').textContent=`문제 ${qi+1} / ${TOTAL_Q}`;
+  document.getElementById('prog-pct').textContent=`${pct}%`;
+  document.getElementById('prog-fill').style.width=pct+'%';
+  document.getElementById('hdr-correct').textContent=questions.filter((q,i)=>i<qi&&q.result).length;
+  document.getElementById('hdr-qi').textContent=qi;
+  document.getElementById('q-badge').textContent=qData.badge;
+  document.getElementById('q-question').textContent=qData.question;
+  document.getElementById('q-display').innerHTML=qData.displayHTML;
+  document.getElementById('feedback').className='feedback-box';
+  document.getElementById('feedback').innerHTML='';
+  document.getElementById('next-btn').style.display='none';
+  document.getElementById('next-btn').textContent='다음 문제 →';
+
+  // 의미→성어(한자 보기)에서 문장형은 폰트 크기 줄임
+  const isHanjaBtn = qData.isHanja;
+  const isSentenceItem = qData.isSentence;
+  document.getElementById('opts-grid').innerHTML=qData.opts.map((o,i)=>{
+    let cls='opt-btn';
+    if(isHanjaBtn) cls+= isSentenceItem ? ' opt-hanja' : ' opt-hanja';
+    return `<button class="${cls}" id="opt${i}" onclick="pick(${i})">${o}</button>`;
+  }).join('');
+  // 문장형 한자 보기는 글자 크기 조정
+  if(isHanjaBtn && isSentenceItem){
+    document.querySelectorAll('.opt-hanja').forEach(b=>{b.style.fontSize='1rem';b.style.letterSpacing='.04em';});
+  }
+}
+
+function pick(i){
+  if(answered)return;
+  answered=true;totalSolved++;
+  const ok=qData.opts[i]===qData.answer;
+  qData.result=ok;
+  qData.opts.forEach((o,idx)=>{
+    const b=document.getElementById('opt'+idx);b.disabled=true;
+    if(o===qData.answer)b.classList.add(ok?'correct':'reveal');
+    if(idx===i&&!ok)b.classList.add('wrong');
+  });
+  const fb=document.getElementById('feedback');
+  fb.className='feedback-box '+(ok?'ok':'ng');
+  fb.innerHTML=(ok?'✓ 정답입니다!':'✗ 오답입니다.')+`<div class="feedback-extra">${qData.extraHTML}</div>`;
+  markDot(qi,ok);
+  const nb=document.getElementById('next-btn');nb.style.display='';
+  if(!ok){failPending=true;nb.textContent='확인 →';}
+  else{nb.textContent=(qi+1<TOTAL_Q)?'다음 문제 →':'결과 보기 →';}
+}
+
+function onNext(){
+  if(failPending){
+    document.getElementById('fail-msg').innerHTML=`${qi+1}번 문제에서 틀렸어요.<br>새로운 문제 세트로 다시 도전해 봐요!`;
+    document.getElementById('fail-overlay').classList.add('show');return;
+  }
+  qi++;
+  if(qi>=TOTAL_Q)showResult();else renderQ();
+}
+
+function retryAfterFail(){
+  document.getElementById('fail-overlay').classList.remove('show');newAttempt();
+}
+
+function showResult(){
+  document.getElementById('quiz-screen').style.display='none';
+  const rs=document.getElementById('result-screen');rs.classList.add('show');
+  document.getElementById('res-name').textContent=studentName;
+  document.getElementById('res-attempts').textContent=attempts;
+  document.getElementById('res-total-q').textContent=totalSolved;
+  document.getElementById('res-label').textContent=
+    attempts===1?'단 한 번에 완벽하게 성공했어요! 정말 대단해요!':
+    `${attempts}번의 도전 끝에 마침내 연속 성공! 포기하지 않은 당신이 멋져요.`;
+  document.getElementById('prog-fill').style.width='100%';
+  document.getElementById('prog-pct').textContent='100%';
+  sendToSheet();
+}
+
+function sendToSheet(){
+  const ss=document.getElementById('send-status');
+  if(SHEET_URL==='YOUR_APPS_SCRIPT_URL_HERE'){
+    ss.className='send-status fail';
+    ss.textContent='⚠ 구글 시트 URL이 아직 설정되지 않았습니다. (교사 설정 필요)';return;
+  }
+  ss.className='send-status sending';ss.textContent='선생님께 결과를 전송하는 중...';
+  const now=new Date();
+  const ts=`${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')} ${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
+  fetch(`${SHEET_URL}?name=${encodeURIComponent(studentName)}&attempts=${attempts}&totalSolved=${totalSolved}&completed=O&timestamp=${encodeURIComponent(ts)}`,{method:'GET',mode:'no-cors'})
+    .then(()=>{ss.className='send-status done';ss.textContent='✓ 선생님께 결과가 전송되었습니다!';})
+    .catch(()=>{ss.className='send-status fail';ss.textContent='전송 실패. 선생님께 직접 알려주세요.';});
+}
+
+function goHome(){
+  studentName='';attempts=0;totalSolved=0;
+  document.getElementById('name-input').value='';
+  document.getElementById('result-screen').classList.remove('show');
+  document.getElementById('hdr-name').style.display='none';
+  document.getElementById('hdr-score').style.display='none';
+  document.getElementById('hdr-attempt').style.display='none';
+  document.getElementById('login-screen').style.display='flex';
+  document.getElementById('send-status').className='send-status';
+}
+</script>
+</body>
+</html>
